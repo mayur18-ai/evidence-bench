@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evidence Bench · Retrieval evaluation</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/lab.css">
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="icon" type="image/svg+xml" href="/static/mark.svg">
+<script defer src="/static/app.js"></script>
+<script defer src="/static/lab.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a href="#overview" class="brand"><img src="/static/mark.svg" width="35" height="35" alt="">Evidence Bench</a>
+<nav><a href="#overview" class="active" id="overviewTab"><span data-icon="chart"></span>Benchmark</a><a href="#search" id="searchTab"><span data-icon="search"></span>Live search</a><a href="#lab" id="labTab"><span data-icon="flask"></span>Experiments</a></nav>
+<div class="tools"><button id="info"><span class="ico" data-icon="book"></span>Methodology</button><button id="theme" aria-label="Switch to dark mode" data-icon="moon"></button></div>
+</div></header>
+<main class="wrap">
+<p id="status" role="status">Loading the local benchmark…</p>
+<div hidden id="overview">
+<div class="hero"><div><div class="eyebrow"><span data-icon="database"></span> SciFact <span>/</span> Development split</div>
+<h1>Retrieval benchmark</h1><p id="caption"></p></div>
+<button class="export" id="download"><span class="ico" data-icon="download"></span>Export CSV</button></div>
+<div class="panels">
+<section class="scores panel">
+<div class="heading"><h2>Method comparison <button class="icon" id="metrics" title="Metric definitions" aria-label="Metric definitions" data-icon="info"></button></h2>
+<div class="switch" id="measures" aria-label="Comparison metric"><button data-measure="ndcg" aria-pressed="true">nDCG@10</button><button data-measure="recall" aria-pressed="false">Recall@5</button><button data-measure="p95" aria-pressed="false">Latency</button></div></div>
+<p id="measureHelp"></p>
+<div id="summary"></div>
+<div id="conclusion"></div>
+</section>
+<section class="panel effect">
+<div class="heading"><h2>Impact of fusion</h2><span class="tag">vs BM25</span></div>
+<p>How often did rankings improve with fusion?</p>
+<div id="impact"></div>
+</section>
+</div>
+<section class="panel queries">
+<div class="heading"><h2>Query explorer <span id="total"></span></h2><div class="examples"><span>Try an example</span><button data-case="331"><span data-icon="rise"></span>Win #331</button><button data-case="317"><span data-icon="fall"></span>Miss #317</button></div></div>
+<div class="queryTools"><div id="tabs" class="tabs"></div><label class="filter"><span class="ico" data-icon="search"></span><input id="filter" placeholder="Search queries or ID" type="search" aria-label="Filter by query or ID"><kbd>/</kbd></label></div>
+<div class="flow"><table><thead><tr><th>Query</th><th>BM25</th><th>MiniLM</th><th>Fusion</th><th><button id="sort" title="Change sort direction">Δ nDCG <span>↓</span></button></th><th aria-label="Open"></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="pager"><span id="range"></span><div><button id="prev" aria-label="Previous page" data-icon="left"></button><span id="pages"></span><button id="next" aria-label="Next page" data-icon="right"></button></div></div>
+</section>
+</div>
+<div id="search" hidden>
+<div class="hero"><div><div class="eyebrow"><span data-icon="database"></span> SciFact <span>/</span> Local index</div><h1>Live search</h1><p>Search the same papers by keywords, meaning, or both. Open a result to read the abstract.</p></div></div>
+<form id="searchForm" class="panel"><label class="filter"><span class="ico" data-icon="search"></span><input required maxlength="512" type="search" id="input" aria-label="Search abstracts" placeholder="Search the abstract collection"></label><button class="export">Search</button></form>
+<div id="suggestions"></div>
+<section class="panel controls">
+<div><div class="heading"><label for="weight">Fusion weights</label><button id="resetWeight">Reset</button></div>
+<input type="range" id="weight" min="0" max="100" step="5" value="50">
+<div class="heading"><b id="denseShare">50% MiniLM</b><b id="keywordShare">50% BM25</b></div></div>
+<div><label><input type="checkbox" id="enableRank"> Rerank the top 10</label>
+<p>A second model reads each shortlisted paper with your query and sorts the same candidates again.</p></div>
+</section>
+<div id="live" aria-live="polite"></div>
+</div>
+<div id="lab" hidden>
+<div class="hero"><div><div class="eyebrow"><span data-icon="database"></span> SciFact <span>/</span> Grouped validation</div>
+<h1>Is reranking worth the wait?</h1><p id="labIntro">Loading the experiment…</p></div>
+<a class="export" href="/v1/experiment" download="scifact-experiment.json">Download results</a></div>
+<div id="labBody" hidden>
+<div class="study">
+<section class="panel"><h2>Quality and speed</h2><p>Compare models on the same validation queries.</p><div id="benchChart"></div>
+<p class="studyNote" id="decision"></p></section>
+<section class="panel"><h2>Choose a weight</h2><p id="tuningCaption"></p>
+<div id="curve"></div>
+<div class="heading" id="mixResult"></div>
+<button id="applyMix" class="export">Try in Live search →</button></section>
+</div>
+<section class="panel comparison">
+<div class="heading"><h2>What changed for individual queries?</h2><span class="tag" id="labCount"></span></div>
+<div id="effectSummary"></div>
+<p id="intervalNote"></p>
+<div id="exampleRows"></div>
+</section>
+</div>
+</div>
+<footer><span>Evidence Bench &nbsp; / &nbsp; v0.3</span><span>Retrieval relevance does not establish whether a claim is true.</span><a href="/docs" target="_blank" rel="noopener">API docs ↗</a></footer>
+</main>
+<dialog id="detail"><div class="heading"><h2 id="title">Rank comparison</h2><button class="icon close" aria-label="Close" data-icon="close"></button></div><div id="inside"></div></dialog>
+<dialog id="paper"><div class="heading"><h2>Abstract</h2><button class="icon close" aria-label="Close" data-icon="close"></button></div><div id="abstract"></div></dialog>
+</body></html>

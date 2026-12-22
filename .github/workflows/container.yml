@@ -1,0 +1,23 @@
+name: Build and test the container
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate the service definition
+        run: docker compose config --quiet
+      - name: Build and verify the read-only image
+        run: docker compose up --build --wait --wait-timeout 120
+      - name: Exercise search and both reports
+        run: python scripts/smoke.py
+      - name: Show startup errors
+        if: failure()
+        run: docker compose logs --tail 100
+      - name: Shut down
+        if: always()
+        run: docker compose down

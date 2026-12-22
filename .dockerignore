@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!requirements-linux.lock
+!bench/
+!bench/*.py
+!web/
+!web/*.html
+!web/*.js
+!web/*.css
+!web/*.svg
+!web/*.woff2
+!web/Inter-LICENSE.txt
+**/__pycache__/
+**/*.pyc
