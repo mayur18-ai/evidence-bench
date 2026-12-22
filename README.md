@@ -1,22 +1,22 @@
 # Evidence Bench 0.3
 
-A local retrieval lab for comparing keyword search, semantic search and reciprocal rank fusion on scientific abstracts. Find a query where a new ranking is worse, compare the top ten side by side and inspect the original abstract.
+A retrieval lab for comparing keyword search, semantic search and reciprocal rank fusion on scientific abstracts. Find a query where a new ranking is worse, compare the top ten side by side and inspect the original abstract.
 
-[Run locally](#run-locally) · [Docker](#docker) · [Recorded results](results/development.json) · [Validation study](results/experiment.json)
+[Open the demo](https://mayur18-ai.github.io/evidence-bench/) · [Run locally](#run-locally) · [Docker](#docker) · [Recorded results](results/development.json) · [Validation study](results/experiment.json)
 
 ![Evidence Bench comparison dashboard showing 809 development queries and the impact of fusion](docs/dashboard.png)
 
 ## Take a 30-second tour
 
-1. Open the [local dashboard](http://127.0.0.1:8765/) after starting the app. Choose **Latency** to see how the ordering changes when speed matters.
+1. Open the [dashboard](https://mayur18-ai.github.io/evidence-bench/). Choose **Latency** to see how the ordering changes when speed matters.
 2. Try **Win #331**, then **Miss #317**. Each comparison shows the first relevant result for every method. Select a title for the abstract.
-3. Open [Live search](http://127.0.0.1:8765/#search) and hover over a paper to find the same paper in the other rankings. On a phone, change the active method above the list.
+3. Open [Live search](https://mayur18-ai.github.io/evidence-bench/#search) and hover over a paper to find the same paper in the other rankings. On a phone, change the active method above the list.
 
 Press `/` to focus the query filter on the benchmark screen. Use the moon or sun in the header to switch themes. The browser stores the theme preference locally.
 
 ## Does reranking help?
 
-Open [Experiments](http://127.0.0.1:8765/#lab) and replay **#1157**. The paper marked relevant moves from third place to first. Now replay **#989**. Its relevant paper drops from first to third. In Live search, drag the slider to change the percentage of weight assigned to the BM25 ranking. At 100%, only keyword matches can enter the shortlist. At 0%, only semantic matches can enter. The two source columns remain visible for comparison.
+Open [Experiments](https://mayur18-ai.github.io/evidence-bench/#lab) and replay **#1157**. The paper marked relevant moves from third place to first. Now replay **#989**. Its relevant paper drops from first to third. In Live search, drag the slider to change the percentage of weight assigned to the BM25 ranking. At 100%, only keyword matches can enter the shortlist. At 0%, only semantic matches can enter. The two source columns remain visible for comparison.
 
 The optional [MS MARCO MiniLM-L2 cross-encoder](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L2-v2) reads the query and each shortlisted paper together. It reorders the top ten candidates, so it cannot recover a paper outside that list. Scores are raw model outputs. A negative value can still have the highest rank. Compare positions across columns, since each method has its own scoring scale.
 
@@ -53,6 +53,12 @@ Fusion improved mean nDCG@10 by 0.0241 over BM25. The paired 95% bootstrap inter
 
 These are judgments of relevance. Some queries intentionally make incorrect claims. Retrieving an abstract is not a determination that its contents support a query. Do not use the app for clinical decisions.
 
+## Browser demo
+
+The GitHub Pages build runs searches in a Web Worker with ONNX Runtime Web. No API key or account is needed. Queries stay on the device. The benchmark and validation views load saved Python measurements. Live search downloads the index, papers, tokenizer, WebAssembly runtime and encoder on first use, about 50 MB plus an optional 16 MB reranker. Performance varies by device. The initial download is excluded from the latency counters. The Python and JavaScript tokenizers and numerical runtimes can produce small differences, especially on close matches. The recorded Windows tables below the first screenshot and the hosted runner measurements use different hardware.
+
+To reproduce the static demo, first build the local index and both reports as described below. Then run `python scripts/build_demo.py` and `python -m http.server 8000 --bind 127.0.0.1 --directory _site`. For another build, pass a new empty folder with `--out`. The export explicitly selects the static files, excludes the official test judgments and verifies the model, index and runtime downloads. The [data and software notices](https://mayur18-ai.github.io/evidence-bench/credits.html) travel with the demo.
+
 ## Run locally
 
 On the original Windows workspace the index and model are cached. Open the dashboard if the service is running. Otherwise double-click **Start Evidence Bench.cmd** or run `python run.py`. Keep the console open and visit http://127.0.0.1:8765. Stop an interactive server with Ctrl+C. For the background instance, use **Stop Evidence Bench.ps1** from the project folder. It checks the exact process command and project path before stopping.
@@ -77,7 +83,7 @@ python -m pytest -q
 python run.py
 ```
 
-Stop the existing process before rebuilding. The three tests requiring the vocabulary or run snapshot skip on a clean checkout. The local run passed **22 tests** with the assets present. The included GitHub Actions workflow covers fixture-based tests and JS syntax. Hosted CI has not run yet.
+Stop the existing process before rebuilding. The three tests requiring the vocabulary or run snapshot skip on a clean checkout. The local run passed **22 tests** with the assets present. [GitHub Actions](https://github.com/mayur18-ai/evidence-bench/actions) checks fixture-based tests and JavaScript syntax on pushes and pull requests.
 
 ## Docker
 
@@ -91,7 +97,7 @@ docker compose down
 
 The first build needs network access for Linux packages and the verified model and dataset downloads. It regenerates both reports inside the image, so measured timings can differ from the recorded Windows results. The service runs as a non-root user with a read-only filesystem and a writable temporary directory. Compose publishes the port on loopback only. Keep built images private because they contain copies of third-party data and models.
 
-The **Build and test the container** workflow is manually triggered in GitHub Actions. It builds and tests the image without publishing it. Docker was unavailable on the original workstation. The HTTP smoke test passed against the local Python service. Verify a successful container build before advertising container compatibility.
+The **Build and test the container** workflow is manually triggered in GitHub Actions. It builds and tests the image without publishing it. The [initial Linux Docker run](https://github.com/mayur18-ai/evidence-bench/actions/runs/51127880514) passed the HTTP smoke test against the read-only service.
 
 ## How it works
 
@@ -136,7 +142,7 @@ The API validates query length (1–512 characters), result count (1–10), and 
 
 ## Scope and next experiment
 
-This is a read-only, local development build. It binds to loopback. It has no production authentication, hosted monitoring or external deployment. Keep it local until those choices are reviewed. The benchmark measures retrieval only. No LLM answers are generated.
+The public demo is a static browser application. The Python API binds to loopback by default. It has no production authentication or hosted monitoring. Keep the Python API local until those choices are reviewed. The benchmark measures retrieval only. No LLM answers are generated.
 
 For a follow-up study, compare shortlist sizes at a predefined latency budget. Freeze the protocol before running the official test once. Do not market development numbers as held-out performance.
 

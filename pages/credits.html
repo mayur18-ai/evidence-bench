@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data and licenses · Evidence Bench</title>
+<style>body{font:17px/1.65 system-ui;color:#192239;margin:6vh auto;max-width:750px;padding:0 23px}h1,h2{letter-spacing:-.035em;line-height:1.2}h2{margin-top:1.6em}a{color:#4934c3}</style>
+<a href="./">← Evidence Bench</a>
+<h1>Data and licenses</h1>
+<p>This educational demo runs live retrieval in a browser worker. Your typed queries stay on your device. A first visit requests static files from GitHub Pages. Browser hardware, numerical rounding and caching can change live timings and close rankings. The dashboard reports saved Python measurements.</p>
+<h2>Scientific data</h2>
+<p>David Wadden et al., <a href="https://github.com/allenai/scifact">Fact or Fiction? Verifying Scientific Claims</a> (2020), via <a href="https://github.com/beir-cellar/beir/wiki/Datasets-available">BEIR</a>. The claims and annotations are provided under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We converted training examples to JSON and computed ranking metrics.</p>
+<p>This demo includes records from the <a href="https://github.com/allenai/s2orc">Semantic Scholar Open Research Corpus</a> by Lo et al., made available under the <a href="https://opendatacommons.org/licenses/by/1-0/">Open Data Commons Attribution License 1.0</a>. We converted the SciFact collection to JSON and generated embeddings. Individual paper rights remain with their respective authors and publishers. See the <a href="notices/scifact-license.txt">SciFact license notice</a>.</p>
+<h2>Models and software</h2>
+<p>The <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> encoder and <a href="https://huggingface.co/cross-encoder/ms-marco-MiniLM-L2-v2">MS MARCO MiniLM-L2-v2</a> reranker use the original quantized ONNX weights under <a href="notices/apache-2.txt">Apache 2.0</a>.</p>
+<p>ONNX Runtime Web 1.22.0, Microsoft Corporation. <a href="notices/ort-license.txt">MIT license</a> and <a href="notices/ort-notices.txt">third-party notices</a>. Inter is bundled under the <a href="static/Inter-LICENSE.txt">SIL Open Font License</a>.</p>
+<p><a href="https://github.com/mayur18-ai/evidence-bench">Source and reproduction instructions ↗</a></p></html>

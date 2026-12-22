@@ -1,0 +1,47 @@
+name: Publish browser demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'bench/**'
+      - 'web/**'
+      - 'pages/**'
+      - 'scripts/build_demo.py'
+      - 'requirements-linux.lock'
+      - '.github/workflows/pages.yml'
+      - '.github/actions/browser-index/**'
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/browser-index
+      - name: Build static site
+        run: |
+          node --check pages/worker.js
+          node --check pages/client.js
+          python scripts/build_demo.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.release.outputs.page_url }}
+    steps:
+      - name: Deploy browser demo
+        id: release
+        uses: actions/deploy-pages@v4

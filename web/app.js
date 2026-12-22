@@ -32,6 +32,7 @@ let run, page=0, tab="all", descending=true, filtered=[], detailVersion=0;
 const tabs = {all:"All",win:"Improved",loss:"Regressed",tie:"Unchanged"};
 
 async function api(path,options){
+  if(window.browserBench)return window.browserBench(path,options);
   const response = await fetch("/v1/"+path,options);
   if(!response.ok){
     if(response.status===422) throw Error("Enter a valid query with at least one letter or number.");
@@ -267,7 +268,7 @@ async function liveSearch(query){
   lastQuery=query;
   const keyword_pct=Number($("weight").value),rerank=$("enableRank").checked;
   if(labelRow?.query!==query)labelRow=null;
-  $("live").textContent="Searching…";
+  $("live").textContent=window.browserBench?"Running locally in your browser. The first search loads the model and index…":"Searching…";
   try{
     const data=await api("search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,k:rerank?10:5,keyword_pct,rerank})});
     if(searchId!==id)return;
